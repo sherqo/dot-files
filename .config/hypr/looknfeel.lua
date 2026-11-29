@@ -10,8 +10,8 @@ hl.config({
     },
 
     general = {
-        gaps_in = 2.5,
-        gaps_out = 2.5,
+        gaps_in = 1.5,
+        gaps_out = 1.5,
         border_size = 2,
         col = {
             active_border   = { colors = { "rgba(ffffffff)", "rgba(d6ebffff)" }, angle = 35 },
@@ -28,8 +28,8 @@ hl.config({
         active_opacity = 1,
         blur = {
             enabled = true,
-            size = 2,
-            passes = 3,
+            size = 1,
+            passes = 1,
             new_optimizations = true,
             xray = true,
             ignore_opacity = true,
@@ -93,7 +93,7 @@ hl.config({
         follow_focus = true,
 
         -- Fraction of window that must be visible before focus follows (0.0 to 1.0)
-        follow_min_visible = 0.0,
+        follow_min_visible = 0.05,
       },
 
     layout = {
