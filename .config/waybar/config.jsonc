@@ -11,6 +11,7 @@
     "cpu",
     "memory",
     "custom/opencode-go",
+    "custom/claude-usage",
     "custom/prayer",
     "custom/task-timer",
     "mpris",
@@ -214,6 +215,14 @@
     "return-type": "json",
     "interval": 60,
     "on-click": "xdg-open https://opencode.ai/console/go",
+  },
+
+  "custom/claude-usage": {
+    "format": " | {}",
+    "exec": "~/bin/ccu",
+    "return-type": "json",
+    "interval": 60,
+    "on-click": "xdg-open https://claude.ai/settings/usage",
   },
 
   "clock": {
