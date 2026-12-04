@@ -27,7 +27,7 @@
   margin-right: 8px;
 }
 
-/* Right-side modules get one consistent margin rule */
+/* Left modules are spaced only by their " | " separators; right side gets one margin rule */
 .modules-right > widget > * {
   margin: 0 5px;
 }

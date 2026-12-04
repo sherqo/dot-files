@@ -93,7 +93,7 @@ hl.config({
         follow_focus = true,
 
         -- Fraction of window that must be visible before focus follows (0.0 to 1.0)
-        follow_min_visible = 0.05,
+        follow_min_visible = 0.1,
       },
 
     layout = {

@@ -4,7 +4,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("swaybg -i ~/media/img/wallpapers/train-blossom.png -m fill")
     hl.exec_cmd("waybar")
     hl.exec_cmd("wl-paste --watch clipvault store")
-    hl.exec_cmd("swayosd-server")
+    hl.exec_cmd("GSK_RENDERER=ngl __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json swayosd-server") -- OSD on Intel iGPU (keeps it off the NVIDIA card)
     hl.exec_cmd("GSK_RENDERER=cairo swaync") -- notification center (cairo = software rendering, ~300MB -> ~90MB)
     hl.exec_cmd("hypridle")
 

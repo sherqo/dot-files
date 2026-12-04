@@ -31,7 +31,7 @@ hl.env("OZONE_PLATFORM", "wayland")
 hl.env("XDG_SESSION_TYPE", "wayland")
 
 -- Dark mode
-hl.env("GTK_THEME", "Adwaita:dark")
+hl.env("GTK_THEME", "Adwaita-dark")
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 
 -- NVIDIA
@@ -48,4 +48,3 @@ hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 
 -- Scaling & UI Overrides
 hl.env("GDK_SCALE", "1")
-

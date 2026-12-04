@@ -54,3 +54,11 @@
 !/media/img/wallpapers/lain
 !/media/img/wallpapers/lain/*.png
 !/media/img/wallpapers/lain/*.jpg
+
+# LaTeX build artifacts
+*.aux
+*.fls
+*.fdb_latexmk
+*.xdv
+*.synctex.gz
+*.log

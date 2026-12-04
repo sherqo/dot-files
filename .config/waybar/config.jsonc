@@ -10,13 +10,10 @@
   "modules-left": [
     "cpu",
     "memory",
-    "custom/divider",
+    "custom/opencode-go",
     "custom/prayer",
-    "custom/divider",
     "custom/task-timer",
-    "custom/divider",
     "mpris",
-    "custom/divider",
     "custom/lyrics",
   ],
   "modules-center": ["hyprland/workspaces"],
@@ -50,15 +47,8 @@
     "on-click": "xdg-terminal-exec btop",
   },
 
-  "custom/divider": {
-    // LRM characters keep the neutral "|" from being reordered by RTL text.
-    "exec": "printf '\\342\\200\\216|\\342\\200\\216'",
-    "interval": "once",
-    "format": " {} ",
-  },
-
   "custom/prayer": {
-    "format": "{}",
+    "format": " | {}",
     "return-type": "json",
     "exec": "bun ~/.config/waybar/prayer/prayer.cjs",
     "interval": 60,
@@ -68,7 +58,7 @@
   "custom/task-timer": {
     "exec": "~/.config/waybar/scripts/task-timer.sh",
     "return-type": "json",
-    "format": "{}",
+    "format": " | {}",
     "interval": 1,
     "on-click": "~/.config/waybar/scripts/task-timer.sh click",
     "on-click-right": "~/.config/waybar/scripts/task-timer.sh right",
@@ -78,10 +68,9 @@
   },
 
   "mpris": {
-    "ignored-players": ["spotify"], // lyrics module already works for spotify
     "dynamic-order": ["artist"],
-    "format": "{player_icon} {dynamic}",
-    "format-paused": "⏸ {dynamic}",
+    "format": " | {player_icon} {dynamic}",
+    "format-paused": " | ⏸ {dynamic}",
     "dynamic-len": 40,
     "player-icons": {
       "default": "▶",
@@ -91,7 +80,7 @@
   
   "custom/lyrics": { // for spotify only https://github.com/Nadim147c/waybar-lyric
     "return-type": "json",
-    "format": "{icon} {0}",
+    "format": " | {icon} {0}",
     "hide-empty-text": false,
     "format-icons": {
       "playing": "",
@@ -217,6 +206,14 @@
     "on-click-right": "~/.config/waybar/scripts/water.py undo",
     "on-click-middle": "~/.config/waybar/scripts/water.py reset",
     "tooltip": true,
+  },
+
+  "custom/opencode-go": {
+    "format": " | {}",
+    "exec": "~/bin/ocgo",
+    "return-type": "json",
+    "interval": 60,
+    "on-click": "xdg-open https://opencode.ai/console/go",
   },
 
   "clock": {
