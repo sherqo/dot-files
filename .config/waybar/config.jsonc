@@ -12,6 +12,7 @@
     "memory",
     "custom/opencode-go",
     "custom/claude-usage",
+    "custom/bro",
     "custom/prayer",
     "custom/task-timer",
     "mpris",
@@ -223,6 +224,16 @@
     "return-type": "json",
     "interval": 60,
     "on-click": "xdg-open https://claude.ai/settings/usage",
+  },
+
+  "custom/bro": {
+    "format": " | {}",
+    "exec": "~/bin/bro waybar",
+    "return-type": "json",
+    "interval": 60,
+    "signal": 9,
+    "on-click": "~/bin/bro open",
+    "on-click-right": "~/bin/bro voice",
   },
 
   "clock": {

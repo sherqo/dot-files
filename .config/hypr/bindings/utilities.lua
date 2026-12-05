@@ -11,6 +11,10 @@ hl.bind("SUPER + SHIFT + Return", hl.dsp.exec_cmd("alacritty"), d("Terminal"))
 -- Toggle tofi launcher with web search support (kill if running, else launch)
 hl.bind("SUPER + Space", hl.dsp.exec_cmd("~/bin/cmd-app-launcher"), d("Launch apps"))
 
+-- ─── bro (personal assistant, ~/ac/web/bro) ───────────────────────────────
+hl.bind("SUPER + B", hl.dsp.exec_cmd("~/bin/bro voice"), d("bro: talk (press again to send)"))
+hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd("~/bin/bro ask"), d("bro: type a command"))
+
 -- ─── Aesthetics ────────────────────────────────────────────────────────────
 hl.bind("SUPER + SHIFT + BackSpace", function()
     local handle = io.popen("hyprctl activewindow -j")
