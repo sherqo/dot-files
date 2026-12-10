@@ -14,6 +14,8 @@ hl.bind("SUPER + Space", hl.dsp.exec_cmd("~/bin/cmd-app-launcher"), d("Launch ap
 -- ─── bro (personal assistant, ~/ac/web/bro) ───────────────────────────────
 hl.bind("SUPER + B", hl.dsp.exec_cmd("~/bin/bro voice"), d("bro: talk (press again to send)"))
 hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd("~/bin/bro ask"), d("bro: type a command"))
+hl.bind("SUPER + CTRL + B", hl.dsp.exec_cmd("~/bin/bro stop"), d("bro: stop the ringing alarm"))
+hl.bind("SUPER + CTRL + SHIFT + B", hl.dsp.exec_cmd("~/bin/bro snooze"), d("bro: snooze the alarm 10 min"))
 
 -- ─── Aesthetics ────────────────────────────────────────────────────────────
 hl.bind("SUPER + SHIFT + BackSpace", function()
