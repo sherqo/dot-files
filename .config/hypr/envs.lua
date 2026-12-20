@@ -4,14 +4,6 @@
 -- If you're NOT using uwsm, these are fine here.
 
 -- Cursor
--- hl.env("XCURSOR_SIZE", "22")
--- hl.env("HYPRCURSOR_SIZE", "22")
--- hl.env("QT_CURSOR_SIZE", "22")
--- hl.env("HYPRCURSOR_THEME", "rose-pine-hyprcursor")
--- hl.env("XCURSOR_THEME", "BreezeX-RosePine-Linux")
--- hl.env("HYPRCURSOR_THEME", "macOS-hypr")
--- hl.env("XCURSOR_THEME", "macOS-hypr")
--- hl.env("QT_CURSOR_THEME", "macOS-hypr")
 
 hl.env("XCURSOR_SIZE", "22")
 hl.env("HYPRCURSOR_SIZE", "22")
