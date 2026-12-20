@@ -3,7 +3,10 @@
 -- Use ~/.config/uwsm/env and ~/.config/uwsm/env-hyprland instead.
 -- If you're NOT using uwsm, these are fine here.
 
--- Cursor
+-- Cursor: Adwaita @ 22 everywhere. If you change it, also update (nwg-look does these for you):
+--   ~/.config/gtk-3.0/settings.ini, ~/.config/gtk-4.0/settings.ini, ~/.gtkrc-2.0,
+--   ~/.config/xsettingsd/xsettingsd.conf, ~/.local/share/icons/default/index.theme,
+--   gsettings org.gnome.desktop.interface cursor-theme / cursor-size
 
 hl.env("XCURSOR_SIZE", "22")
 hl.env("HYPRCURSOR_SIZE", "22")

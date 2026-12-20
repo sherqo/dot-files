@@ -1,6 +1,8 @@
 -- startup.lua
 
 hl.on("hyprland.start", function()
+    -- give D-Bus/systemd-activated apps (Thunar, portals, gio launch) the same cursor as everything else
+    hl.exec_cmd("dbus-update-activation-environment --systemd XCURSOR_THEME XCURSOR_SIZE HYPRCURSOR_THEME HYPRCURSOR_SIZE QT_CURSOR_THEME QT_CURSOR_SIZE")
     hl.exec_cmd("swaybg -i ~/media/img/wallpapers/train-blossom.png -m fill")
     hl.exec_cmd("waybar")
     hl.exec_cmd("wl-paste --watch clipvault store")
