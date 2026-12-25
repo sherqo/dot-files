@@ -71,8 +71,8 @@
         {
           "label": "󰅶",
           "type": "toggle",
-          "command": "[ $SWAYNC_TOGGLE_STATE = true ] && pkill -x hypridle || setsid -f hypridle >/dev/null 2>&1",
-          "update-command": "pgrep -x hypridle >/dev/null && echo false || echo true"
+          "command": "[ $SWAYNC_TOGGLE_STATE = true ] && setsid -f systemd-inhibit --what=idle --who=caffeine --why=caffeine sleep infinity >/dev/null 2>&1 || pkill -f '^systemd-inhibit.*caffeine'",
+          "update-command": "pgrep -f '^systemd-inhibit.*caffeine' >/dev/null && echo true || echo false"
         },
         {
           "label": "󰹑",
@@ -80,7 +80,7 @@
         },
         {
           "label": "󰌾",
-          "command": "swaync-client -cp; hyprlock"
+          "command": "swaync-client -cp; ~/bin/cmd-lock"
         }
       ]
     },

@@ -115,7 +115,7 @@ handle_expiry() {
         # empty/invalid answer (or dismissed fallback notify) = done
     fi
     save_idle
-    emit "No Task" "No task — left click: start a task" "idle"
+    emit "" "" "idle"  # hidden; start one from the app launcher
 }
 
 # --- left-click while idle: two tofi prompts, then running ---
@@ -192,7 +192,7 @@ NOW=$(now_s)
 
 case "$STATUS" in
     idle)
-        emit "No Task" "No task — left click: start a task" "idle"
+        emit "" "" "idle"  # hidden; start one from the app launcher
         ;;
     paused)
         LEFT="$REMAINING"

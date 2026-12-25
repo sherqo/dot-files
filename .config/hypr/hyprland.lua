@@ -9,6 +9,14 @@ require("looknfeel")
 require("windows")
 require("startup")
 
+-- Remember what each shortcut does by its description, so ~/bin/cmd-shortcuts can run it
+actions = {}
+local bind = hl.bind
+hl.bind = function(keys, action, opts)
+    actions[opts.description or opts.desc] = action
+    return bind(keys, action, opts)
+end
+
 -- bindings
 require("bindings/clipboard")
 require("bindings/media")

@@ -10,7 +10,6 @@
   "modules-left": [
     "cpu",
     "memory",
-    "custom/opencode-go",
     "custom/claude-usage",
     "custom/bro",
     "custom/prayer",
@@ -30,6 +29,7 @@
     "clock",
     "custom/calendar",
     "privacy",
+    "custom/camera",
     "custom/notification",
   ],
 
@@ -52,15 +52,17 @@
   "custom/prayer": {
     "format": " | {}",
     "return-type": "json",
-    "exec": "bun ~/.config/waybar/prayer/prayer.cjs",
+    "exec": "flock $XDG_RUNTIME_DIR/prayer.lock bun ~/.config/waybar/prayer/prayer.cjs",
     "interval": 60,
     "on-click": "xdg-open https://www.holyquranradio.com",
   },
 
   "custom/task-timer": {
+    "escape": true,
     "exec": "~/.config/waybar/scripts/task-timer.sh",
     "return-type": "json",
     "format": " | {}",
+    "hide-empty-text": true,
     "interval": 1,
     "on-click": "~/.config/waybar/scripts/task-timer.sh click",
     "on-click-right": "~/.config/waybar/scripts/task-timer.sh right",
@@ -70,6 +72,7 @@
   },
 
   "mpris": {
+    "ignored-players": ["spotify"], // custom/lyrics shows Spotify
     "dynamic-order": ["artist"],
     "format": " | {player_icon} {dynamic}",
     "format-paused": " | ⏸ {dynamic}",
@@ -169,7 +172,7 @@
     "format": "{icon}",
     "format-muted": "",
     "on-click": "xdg-terminal-exec --app-id=org.sherqo.ember -- /home/sherqo/go/bin/ember",
-    "on-click-right": "pamixer -t",
+    "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
     "tooltip-format": "Playing at {volume}%",
     "scroll-step": 5,
     "format-icons": {
@@ -201,7 +204,7 @@
   "custom/water": {
     "format": "{}",
     "return-type": "json",
-    "exec": "~/.config/waybar/scripts/water.py",
+    "exec": "flock $XDG_RUNTIME_DIR/water.lock ~/.config/waybar/scripts/water.py",
     "interval": 30,
     "signal": 8,
     "on-click": "~/.config/waybar/scripts/water.py drink",
@@ -210,25 +213,18 @@
     "tooltip": true,
   },
 
-  "custom/opencode-go": {
-    "format": " | {}",
-    "exec": "~/bin/ocgo",
-    "return-type": "json",
-    "interval": 60,
-    "on-click": "xdg-open https://opencode.ai/console/go",
-  },
-
   "custom/claude-usage": {
     "format": " | {}",
-    "exec": "~/bin/ccu",
+    "exec": "~/bin/ccu --format '{fiveHour_pct}%/{week_pct}%'",
     "return-type": "json",
-    "interval": 60,
+    "interval": 90,
     "on-click": "xdg-open https://claude.ai/settings/usage",
   },
 
   "custom/bro": {
     "format": " | {}",
-    "exec": "~/bin/bro waybar",
+    // also saved in memory, so the lock screen (hyprlock/day.sh) shows it at once
+    "exec": "f=$XDG_RUNTIME_DIR/bro-bar.json; ~/bin/bro waybar | tee $f.$$ && mv $f.$$ $f",
     "return-type": "json",
     "interval": 60,
     "signal": 9,
@@ -257,9 +253,15 @@
     "icon-spacing": 4,
     "transition-duration": 250,
     "modules": [
-      { "type": "screenshare", "tooltip": true, "icon-name": "screen-shared-symbolic" },
-      { "type": "audio-in", "tooltip": true, "icon-name": "audio-input-microphone-symbolic" },
+      { "type": "screenshare", "tooltip": true, "icon-name": "media-record-symbolic" },
+      { "type": "audio-in", "tooltip": true, "icon-name": "media-record-symbolic" },
     ],
+  },
+
+  "custom/camera": { // a dot while any app has the camera open
+    "exec": "awk '$1 > 0 { print \"●\" }' /sys/module/uvcvideo/refcnt",
+    "interval": 2,
+    "tooltip-format": "Camera in use",
   },
 
   "custom/notification": {

@@ -17,9 +17,9 @@ hl.env("XCURSOR_THEME", "Adwaita")
 hl.env("QT_CURSOR_THEME", "Adwaita")
 
 -- Force Wayland
-hl.env("GDK_BACKEND", "wayland")
+hl.env("GDK_BACKEND", "wayland,x11,*")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
-hl.env("SDL_VIDEODRIVER", "wayland")
+hl.env("SDL_VIDEODRIVER", "wayland,x11")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "wayland")
 hl.env("OZONE_PLATFORM", "wayland")
@@ -29,13 +29,8 @@ hl.env("XDG_SESSION_TYPE", "wayland")
 hl.env("GTK_THEME", "Adwaita-dark")
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 
--- NVIDIA
-hl.env("NVD_BACKEND", "direct")
-hl.env("LIBVA_DRIVER_NAME", "nvidia")
-hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
-hl.env("GBM_BACKEND", "nvidia-drm")
-hl.env("WLR_RENDERER", "vulkan")
-hl.env("__VK_LAYER_NV_optimus", "NVIDIA_only")
+-- Apps run on the Intel GPU. Steam and Lutris start on NVIDIA through ~/.local/share/applications
+hl.env("GSK_RENDERER", "ngl")
 
 -- Desktop / portals
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")

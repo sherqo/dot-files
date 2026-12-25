@@ -34,5 +34,5 @@ hl.window_rule({
     keep_aspect_ratio = true,
     border_size = 0,
     opacity = "1 override 1 override",
-    move = { "100%-w-40", "4%" },
+    move = { "monitor_w-640", "monitor_h*0.04" },
 })
