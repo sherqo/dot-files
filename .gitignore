@@ -43,7 +43,9 @@
 !/.config/tofi/
 
 !/bin/
+!/bin/cmd-lock
 !/bin/cmd-screenshot
+!/bin/cmd-shortcuts
 !/bin/cmd-toggle-audio
 
 !/media/

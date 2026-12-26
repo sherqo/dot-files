@@ -9,7 +9,7 @@ if [[ ! -d "$OUTPUT_DIR" ]]; then
 fi
 
 # Kill active instances if toggled
-pkill slurp && pkill wayfreeze && exit 0
+pkill -x slurp && exit 0
 
 MODE="${1:-smart}"
 SHOW_POPUP=true
@@ -34,7 +34,7 @@ FILENAME="$OUTPUT_DIR/screenshot-$(date +'%Y-%m-%d_%H-%M-%S').png"
 notify_screenshot() { # $1 = body text
     local file="$FILENAME"
     (
-        action=$(notify-send -a "Screenshot" -u low -i "$file" -A "default=Copy" --wait \
+        action=$(timeout 600 notify-send -a "Screenshot" -u low -i "$file" -A "default=Copy" --wait \
             "Screenshot" "$1 — click to copy" 2>/dev/null)
         if [ "$action" = "default" ] && [ -f "$file" ]; then
             wl-copy < "$file"
@@ -46,8 +46,9 @@ notify_screenshot() { # $1 = body text
 get_rectangles() {
     local active_workspace
     active_workspace=$(hyprctl monitors -j | jq -r '.[] | select(.focused == true) | .activeWorkspace.id')
-    hyprctl monitors -j | jq -r --arg ws "$active_workspace" '.[] | select(.activeWorkspace.id == ($ws | tonumber)) | "\(.x),\(.y) \((.width / .scale) | floor)x\((.height / .scale) | floor)"'
+    # windows first: a small click takes the first match
     hyprctl clients -j | jq -r --arg ws "$active_workspace" '.[] | select(.workspace.id == ($ws | tonumber)) | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"'
+    hyprctl monitors -j | jq -r --arg ws "$active_workspace" '.[] | select(.activeWorkspace.id == ($ws | tonumber)) | "\(.x),\(.y) \((.width / .scale) | floor)x\((.height / .scale) | floor)"'
 }
 
 # Freeze screen, let user select, capture with grim -g while STILL frozen.
@@ -68,7 +69,7 @@ capture_selection_frozen() {
     if [ -n "$SELECTION" ]; then
         # Capture while STILL frozen — grim -g handles scale correctly
         # and the freeze hides the cursor / live updates.
-        grim -g "$SELECTION" "$FILENAME"
+        grim -l 1 -g "$SELECTION" "$FILENAME"
     fi
 
     kill $FREEZE_PID 2>/dev/null
@@ -81,7 +82,7 @@ case "$MODE" in
     full)
         SELECTION=$(hyprctl monitors -j | jq -r '.[] | select(.focused == true) | "\(.x),\(.y) \((.width / .scale) | floor)x\((.height / .scale) | floor)"')
         [ -z "$SELECTION" ] && exit 0
-        grim -g "$SELECTION" "$FILENAME"
+        grim -l 1 -g "$SELECTION" "$FILENAME"
         wl-copy < "$FILENAME"
         notify_screenshot "Full screen saved to clipboard & file"
         ;;
@@ -90,9 +91,14 @@ case "$MODE" in
         SELECTION=$(capture_selection_frozen)
         [ -z "$SELECTION" ] && exit 0
 
-        tesseract "$FILENAME" stdout | wl-copy
+        TEXT=$(tesseract "$FILENAME" stdout)
         rm -f "$FILENAME"
-        notify-send -a "Screenshot" -e -i edit-copy "OCR" "Text copied to clipboard" -t 2000
+        if [ -n "$TEXT" ]; then
+            printf %s "$TEXT" | wl-copy
+            notify-send -a "Screenshot" -e -i edit-copy "OCR" "Text copied to clipboard" -t 2000
+        else
+            notify-send -a "Screenshot" -e "OCR" "No text found" -t 2000
+        fi
         ;;
 
     smart|*)
@@ -122,7 +128,7 @@ case "$MODE" in
                 wayfreeze &
                 FREEZE_PID=$!
                 sleep 0.05
-                grim -g "$SELECTION" "$FILENAME"
+                grim -l 1 -g "$SELECTION" "$FILENAME"
                 kill $FREEZE_PID 2>/dev/null
             fi
         fi

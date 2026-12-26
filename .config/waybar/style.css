@@ -97,22 +97,19 @@
 }
 
 /* ===== RIGHT: privacy ===== */
-#privacy-item {
-  margin: 3px 0;
-  border-radius: 4px;
-  padding: 0 4px;
+/* Only a dot, purple = screen, green = microphone, red = camera */
+#privacy-item.screenshare image {
+  color: #BF5AF2;
 }
 
-#privacy-item.screenshare {
-  background-color: @accent;
+#privacy-item.audio-in image {
+  color: #30D158;
 }
 
-#privacy-item.audio-in {
-  background-color: @warning;
-}
-
-#privacy-item image {
-  background-color: transparent;
+#custom-camera {
+  color: #FF453A;
+  font-size: 18px;
+  margin: 0 3px 0 -4px;
 }
 
 /* ===== RIGHT: notifications ===== */

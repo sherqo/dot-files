@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""Search the Hyprland shortcuts in tofi. Enter runs the chosen one."""
+import json, re, subprocess, time
+
+if subprocess.run(["pkill", "-x", "tofi"]).returncode == 0:
+    raise SystemExit
+
+MODS = [(64, "SUPER"), (4, "CTRL"), (8, "ALT"), (1, "SHIFT")]
+CODES = {20: "-", 21: "=", 49: "`", **{10 + i: str((i + 1) % 10) for i in range(10)}}
+
+lines = {}
+for b in json.loads(subprocess.check_output(["hyprctl", "binds", "-j"])):
+    desc, key = b["description"], b["key"]
+    # Not worth a line: mouse drags, media keys, and numbers after the first one
+    if b["mouse"] or key.startswith("XF86") or re.search(r" ([2-9]|10)$", desc):
+        continue
+    keys = [name for bit, name in MODS if b["modmask"] & bit]
+    keys.append(CODES.get(b["keycode"]) or key.upper())
+    lines[f"{desc:<42}{'+'.join(keys):>24}"] = desc
+
+pick = subprocess.run(
+    ["tofi", "--width=800", "--height=420", "--matching-algorithm=normal", "--placeholder-text=Search the shortcuts"],
+    input="\n".join(lines), stdout=subprocess.PIPE, text=True,
+).stdout.rstrip("\n")
+
+if pick in lines:
+    time.sleep(0.1)  # let the window behind get the keyboard back
+    name = json.dumps(lines[pick], ensure_ascii=False)
+    subprocess.run(["hyprctl", "eval", f"local a = actions[{name}]; if type(a) == 'function' then a() else hl.dispatch(a) end"])

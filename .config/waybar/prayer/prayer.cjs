@@ -6,7 +6,7 @@ const { PrayerTimes, Coordinates, CalculationMethod } = require('adhan');
 const coords = new Coordinates(30.138411, 31.373985);
 const now = new Date();
 const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-const tomorrowDay = new Date(today.getTime() + 864e5);
+const tomorrowDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
 
 const order = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 const prayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];

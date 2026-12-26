@@ -63,6 +63,7 @@ def load_state():
 
                 # New day rollover with no sips logged yet today
                 if stored_session < current_session and not today_history:
+                    save_state(default_state)
                     return default_state
 
                 count = len(today_history) if today_history else int(data.get("count", 0))
@@ -78,7 +79,8 @@ def load_state():
                     "last_notified": int(data.get("last_notified", 0))
                 }
         except Exception:
-            return default_state
+            pass
+    save_state(default_state)
     return default_state
 
 def save_state(state):

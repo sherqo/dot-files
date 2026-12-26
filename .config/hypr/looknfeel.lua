@@ -19,7 +19,7 @@ hl.config({
         },
         resize_on_border = false,
         allow_tearing = true,
-        layout = "scrolling",
+        layout = "master", -- master, scrolling, dwindle
     },
 
     decoration = {
@@ -97,7 +97,7 @@ hl.config({
       },
 
     layout = {
-        single_window_aspect_ratio           = "10 6",
+        -- single_window_aspect_ratio           = "10 6",
         single_window_aspect_ratio_tolerance = 0,
     },
 
@@ -107,6 +107,7 @@ hl.config({
         focus_on_activate        = true,
         key_press_enables_dpms   = true,
         mouse_move_enables_dpms  = false,
+        allow_session_lock_restore = true, -- a crashed lock screen can be started again
         on_focus_under_fullscreen = 1,
         vrr = 0,
         -- vfr moved to debug category in 0.55, don't set it here
@@ -114,6 +115,7 @@ hl.config({
 
     cursor = {
         hide_on_key_press = true,
+        no_hardware_cursors = 0, -- auto turns them off because of the NVIDIA card
     },
 
     render = {
@@ -133,7 +135,7 @@ hl.animation({ leaf = "global",         enabled = true, speed = 0.04,  bezier = 
 hl.animation({ leaf = "windows",        enabled = true, speed = 0.08, bezier = "easeOutQuint" })
 hl.animation({ leaf = "windowsIn",      enabled = true, speed = 0.02,  bezier = "easeOutQuint", style = "popin 70%" })
 hl.animation({ leaf = "windowsOut", enabled = true, speed = 0.02, bezier = "linear", style = "popin 87%" })
-hl.animation({ leaf = "windowsMove",    enabled = true, speed = 3,    bezier = "easeOutQuint" })
+hl.animation({ leaf = "windowsMove",    enabled = true, speed = 1,    bezier = "easeOutQuint" })
 hl.animation({ leaf = "fadeIn",         enabled = true, speed = 0.04,  bezier = "almostLinear" })
 hl.animation({ leaf = "fadeOut",        enabled = true, speed = 0.04,  bezier = "almostLinear" })
 hl.animation({ leaf = "fade",           enabled = true, speed = 0.04,  bezier = "quick" })

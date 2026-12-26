@@ -10,6 +10,7 @@ hl.bind("SUPER + SHIFT + Return", hl.dsp.exec_cmd("alacritty"), d("Terminal"))
 -- ─── App launcher ──────────────────────────────────────────────────────────
 -- Toggle tofi launcher with web search support (kill if running, else launch)
 hl.bind("SUPER + Space", hl.dsp.exec_cmd("~/bin/cmd-app-launcher"), d("Launch apps"))
+hl.bind("SUPER + SHIFT + Space", hl.dsp.exec_cmd("~/bin/cmd-shortcuts"), d("Search the shortcuts"))
 
 -- ─── bro (personal assistant, ~/ac/web/bro) ───────────────────────────────
 hl.bind("SUPER + B", hl.dsp.exec_cmd("~/bin/bro voice"), d("bro: talk (press again to send)"))
@@ -18,27 +19,9 @@ hl.bind("SUPER + CTRL + B", hl.dsp.exec_cmd("~/bin/bro stop"), d("bro: stop the 
 hl.bind("SUPER + CTRL + SHIFT + B", hl.dsp.exec_cmd("~/bin/bro snooze"), d("bro: snooze the alarm 10 min"))
 
 -- ─── Aesthetics ────────────────────────────────────────────────────────────
-hl.bind("SUPER + SHIFT + BackSpace", function()
-    local handle = io.popen("hyprctl activewindow -j")
-    local json = handle:read("*a")
-    handle:close()
-    -- Extract address field from JSON (no external dep needed for this)
-    local addr = json:match('"address"%s*:%s*"(0x%x+)"')
-    if addr then
-        hl.exec_cmd('hyprctl dispatch setprop "address:' .. addr .. '" opaque toggle')
-    end
-end, d("Toggle window transparency"))
+hl.bind("SUPER + SHIFT + BackSpace", hl.dsp.window.set_prop({ prop = "opaque", value = "toggle" }), d("Toggle window transparency"))
 
-hl.bind("SUPER + ALT + B", function()
-    local handle = io.popen("pgrep -x waybar")
-    local result = handle:read("*a")
-    handle:close()
-    if result ~= "" then
-        hl.exec_cmd("pkill waybar")
-    else
-        hl.exec_cmd("waybar")
-    end
-end, d("Toggle Waybar"))
+hl.bind("SUPER + ALT + B", hl.dsp.exec_cmd("pkill -x waybar || waybar"), d("Toggle Waybar"))
 
 hl.bind("SUPER + CTRL + BackSpace", function()
     hl.timer(function()
@@ -46,20 +29,8 @@ hl.bind("SUPER + CTRL + BackSpace", function()
     end, { timeout = 300, type = "oneshot" })
 end, { locked = true, description = "Turn all screens off" })
 
--- ─── Video wallpaper toggle ───────────────────────────────────────────────────
-hl.bind("SUPER + CTRL + W", function()
-    local handle = io.popen("pgrep -x mpvpaper")
-    local result = handle:read("*a")
-    handle:close()
-    if result ~= "" then
-        hl.exec_cmd("pkill mpvpaper")
-    else
-        hl.exec_cmd('mpvpaper DP-1 -o "no-audio loop" ~/media/img/wallpapers/vid/GOJO-VS-SUKUNA-WALLPAPEP1080p.mp4')
-    end
-end, d("Toggle live wallpaper"))
-
 -- ─── Power / Lock ──────────────────────────────────────────────────────────
-hl.bind("XF86PowerOff", hl.dsp.exec_cmd("hyprlock"), d("Lock screen"))
+hl.bind("XF86PowerOff", hl.dsp.exec_cmd("~/bin/cmd-lock"), d("Lock screen"))
 
 -- ─── Notifications ─────────────────────────────────────────────────────────
 hl.bind("SUPER + comma",         hl.dsp.exec_cmd("swaync-client --close-latest"),            d("Dismiss last notification"))
