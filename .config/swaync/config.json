@@ -32,6 +32,19 @@
   "hide-on-action": true,
   "text-empty": "No Notifications",
   "script-fail-notify": true,
+  "scripts": {
+    "bro-reminder": {
+      "exec": "[ $(swaync-client -D) = true ] || pw-play /usr/share/sounds/freedesktop/stereo/message.oga || true",
+      "app-name": "^bro$",
+      "summary": "^Reminder$",
+      "run-on": "receive"
+    },
+    "sound": {
+      "exec": "[ $(swaync-client -D) = true ] || pw-play /usr/share/sounds/freedesktop/stereo/message.oga || true",
+      "app-name": "^(?!(bro|Screenshot|Audio|Water Tracker|GitHub Sync)$).*",
+      "run-on": "receive"
+    }
+  },
   "widgets": [
     "buttons-grid",
     "volume",
