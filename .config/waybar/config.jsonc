@@ -13,7 +13,7 @@
     "custom/claude-usage",
     "custom/bro",
     "custom/prayer",
-    "custom/task-timer",
+    "custom/lockin",
     "mpris",
     "custom/lyrics",
   ],
@@ -57,18 +57,15 @@
     "on-click": "xdg-open https://www.holyquranradio.com",
   },
 
-  "custom/task-timer": {
+  "custom/lockin": {
     "escape": true,
-    "exec": "~/.config/waybar/scripts/task-timer.sh",
+    "exec": "~/bin/lockin bar",
     "return-type": "json",
     "format": " | {}",
     "hide-empty-text": true,
     "interval": 1,
-    "on-click": "~/.config/waybar/scripts/task-timer.sh click",
-    "on-click-right": "~/.config/waybar/scripts/task-timer.sh right",
-    "on-scroll-up": "~/.config/waybar/scripts/task-timer.sh up",
-    "on-scroll-down": "~/.config/waybar/scripts/task-timer.sh down",
-    "tooltip": true,
+    "on-click": "~/bin/lockin stop",
+    "on-scroll-up": "~/bin/lockin more",
   },
 
   "mpris": {

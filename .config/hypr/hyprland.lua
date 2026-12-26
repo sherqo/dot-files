@@ -8,6 +8,7 @@ require("input")
 require("looknfeel")
 require("windows")
 require("startup")
+require("lockin")
 
 -- Remember what each shortcut does by its description, so ~/bin/cmd-shortcuts can run it
 actions = {}

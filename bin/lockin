@@ -1,0 +1,368 @@
+#!/usr/bin/python3
+"""Lockin, a focus mode: one task, a timer, a quiet work screen. Settings: ~/.config/lockin/config.toml
+
+lockin                start a session, or stop it early (wait 10 seconds and say why)
+lockin stop --force   stop right now
+lockin more           add a minute
+lockin note           open this session's notes
+
+The rest is called for you: "bar" by waybar every second, "workspace" and "window"
+by Hyprland (lockin.lua), and the browser extension runs this file for each question."""
+import fcntl, glob, json, os, re, shlex, struct, subprocess, sys, time, tomllib
+from urllib.parse import urlsplit
+
+HOME = os.path.expanduser("~")
+CONFIG = HOME + "/.config/lockin/config.toml"
+STATE = HOME + "/.cache/lockin.json"  # exists only during a session
+LOG = HOME + "/.local/state/lockin-quits.log"
+
+
+# ---- helpers ----
+
+def load():
+    try:
+        with open(STATE) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def save(s):
+    tmp = f"{STATE}.{os.getpid()}"
+    with open(tmp, "w") as f:
+        json.dump(s, f)
+    os.replace(tmp, STATE)
+
+
+def active(s):
+    return bool(s) and time.time() < s["end"]
+
+
+def run(*cmd, text=None):
+    try:
+        return subprocess.run(cmd, input=text, capture_output=True, text=True).stdout.strip()
+    except OSError:
+        return ""
+
+
+def hypr(what):
+    try:
+        return json.loads(run("hyprctl", what, "-j"))
+    except ValueError:
+        return {}
+
+
+def dispatch(lua):
+    run("hyprctl", "dispatch", f"hl.dsp.{lua}")
+
+
+def ask(question, choices=""):
+    args = [] if choices else ["--require-match=false"]
+    return run("tofi", "--prompt-text", question + " ", *args, text=choices)
+
+
+def say(title, body, ms=4000):
+    run("notify-send", "-a", "Lockin", "-u", "critical", "-t", str(ms), title, body)
+
+
+def ask_minutes(question):
+    mins = ask(question)
+    return int(mins) if re.fullmatch(r"[1-9]\d{0,2}", mins) else 0
+
+
+# ---- notes ----
+
+def documents():
+    """Your Documents folder, as set in ~/.config/user-dirs.dirs."""
+    try:
+        with open(HOME + "/.config/user-dirs.dirs") as f:
+            found = re.search(r'^XDG_DOCUMENTS_DIR="(.+)"', f.read(), re.M)
+    except OSError:
+        found = None
+    return found[1].replace("$HOME", HOME) if found else HOME + "/Documents"
+
+def note_path(s):
+    folder = os.path.expanduser(s["rules"].get("notes", {}).get("folder") or documents() + "/lockin")
+    name = "-".join(re.sub(r"[^\w\- ]+", " ", s["task"]).split()) or "session"
+    return folder, name, f"{folder}/{time.strftime('%F')} {name}.md"
+
+
+def left_off(folder, name):
+    """What you wrote under "Stopped" the last time you worked on this."""
+    older = sorted(glob.glob(f"{glob.escape(folder)}/????-??-?? {glob.escape(name)}.md"))
+    if not older:
+        return ""
+    with open(older[-1]) as f:
+        parts = re.split(r"^## Stopped.*$", f.read(), flags=re.M)
+    text = next((p.split("\n## ")[0].strip() for p in reversed(parts[1:]) if p.strip()), "")
+    return f"\n## Last time ({os.path.basename(older[-1])[:10]})\n{text}\n" if text else ""
+
+
+def note(s, heading=""):
+    """Open this session's file in nvim, in a terminal on the parking workspace."""
+    folder, name, path = note_path(s)
+    os.makedirs(folder, exist_ok=True)
+    if not os.path.exists(path):
+        last = left_off(folder, name)
+        with open(path, "w") as f:
+            f.write(f"# {s['task']} — {time.strftime('%F')}\n{last}\n")
+    if heading:
+        with open(path, "a") as f:
+            f.write(f"\n## {heading} {time.strftime('%H:%M')}\n")
+    elif any(w["class"] == "lockin-notes" and w["title"] == os.path.basename(path) for w in hypr("clients") or []):
+        return dispatch('focus({ window = "class:lockin-notes" })')  # already open
+    command = shlex.join(["alacritty", "--class", "lockin-notes", "-T", os.path.basename(path),
+                          "-o", "window.dynamic_title=false", "-e", "nvim", "+", path])
+    dispatch(f'exec_cmd({json.dumps(command, ensure_ascii=False)}, {{ workspace = "{s["rules"]["workspaces"]["parking"]}" }})')  # Hyprland starts it, so nothing waits
+
+
+# ---- the session ----
+
+def start():
+    try:
+        with open(CONFIG, "rb") as f:
+            rules = tomllib.load(f)
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        return say("Lockin can't read its settings", str(e), 10000)
+    finish()  # one that ran out a moment ago: put its do-not-disturb back first
+    task = ask("What are you doing?")
+    mins = ask_minutes("How many minutes?") if task else 0
+    if not mins:
+        return
+    s = {"task": task, "end": time.time() + mins * 60, "rules": rules,
+         "dnd": run("swaync-client", "-D") == "true", "used": {}}
+    save(s)
+    run("swaync-client", "--dnd-on")
+    for w in hypr("clients") or []:  # what is already open
+        if 0 < w["workspace"]["id"]:
+            app_rules(s, w)
+    workspace(s)
+    if rules.get("notes", {}).get("open_at_start", True):
+        note(s)
+
+
+def finish(ask_where=False):
+    s = load()
+    try:
+        os.remove(STATE)
+    except FileNotFoundError:
+        return
+    if not s.get("dnd"):
+        run("swaync-client", "--dnd-off")
+    if ask_where and s["rules"].get("notes", {}).get("open_at_end", True):
+        note(s, "Stopped")
+
+
+def stop_early():
+    say("Wait 10 seconds", "Then say why you want to stop. Leave it empty to keep going.", 10000)
+    time.sleep(10)
+    why = ask("Why stop?")
+    s = load()
+    if not why or not active(s):
+        return
+    os.makedirs(os.path.dirname(LOG), exist_ok=True)
+    with open(LOG, "a") as f:
+        f.write(f"{time.strftime('%F %R')}\t{s['task']}\t{why}\n")
+    finish(ask_where=True)
+
+
+def time_is_up(s):
+    say("Time's up: " + s["task"], "Done, or more time?", 10000)
+    mins = ask("Time's up. Extend or done?", "Extend\nDone") == "Extend" and ask_minutes("How many extra minutes?")
+    if mins:
+        s = load() or s
+        s["end"] = time.time() + mins * 60
+        save(s)
+    else:
+        finish(ask_where=True)
+
+
+# ---- windows ----
+
+def allowed(s):
+    ws = s["rules"]["workspaces"]
+    return {*ws["work"], ws["parking"]}
+
+
+def home_for(s, ws):
+    """Where something on a closed workspace belongs: the laptop's own (7-10) go to parking."""
+    w = s["rules"]["workspaces"]
+    return w["parking"] if ws > 6 else w["work"][0]
+
+
+def move(address, to, follow=False):
+    dispatch(f'window.move({{ window = "address:{address}", workspace = {to}, follow = {str(follow).lower()} }})')
+
+
+def app_rules(s, w):
+    apps, parking = s["rules"]["apps"], s["rules"]["workspaces"]["parking"]
+    if w["class"] in apps["block"]:
+        dispatch(f'window.close({{ window = "address:{w["address"]}" }})')
+    elif (w["class"] in apps["parking"] or w["title"] == "Picture-in-Picture") and w["workspace"]["id"] != parking:
+        move(w["address"], parking)
+    else:
+        return False
+    return True
+
+
+def window(s, address):
+    """A window opened or was moved."""
+    for w in hypr("clients") or []:
+        if w["address"] == address and 0 < w["workspace"]["id"] and not app_rules(s, w):
+            if w["workspace"]["id"] not in allowed(s):
+                move(address, home_for(s, w["workspace"]["id"]))
+
+
+def workspace(s):
+    """You switched workspace: closed ones send you back."""
+    ws = (hypr("activeworkspace") or {}).get("id", 0)
+    if ws > 0 and ws not in allowed(s):
+        dispatch(f"focus({{ workspace = {home_for(s, ws)} }})")
+
+
+# ---- time limits ----
+
+def spend(s, name):
+    """Count the time since the last look at `name`. True when this hour's minutes are gone."""
+    limit = s["rules"]["minutes_per_hour"].get(name)
+    if limit is None:
+        return False
+    now = time.time()
+    used = s["used"].get(name, [0, 0])
+    hour = int(now // 3600)
+    seconds = used[1] if used[0] == hour else 0
+    if s.get("last", [None])[0] == name:
+        seconds += min(now - s["last"][1], 6)  # a longer gap was spent somewhere else
+    s["used"][name], s["last"] = [hour, seconds], [name, now]
+    if os.path.exists(STATE):  # not when the session ended this very moment
+        save(s)
+    return seconds >= limit * 60
+
+
+# ---- the bar ----
+
+def bar():
+    s = load()
+    if not s:
+        return print('{"text": ""}')
+    if not active(s):
+        lock = open(STATE + ".ask", "w")
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)  # one question at a time
+            time_is_up(s)
+        except BlockingIOError:
+            pass
+        s = load()
+    else:  # apps have no extension, so the bar's tick counts them
+        w = hypr("activewindow") or {}
+        if w.get("class") in s["rules"]["minutes_per_hour"] and spend(s, w["class"]):
+            dispatch(f"focus({{ workspace = {s['rules']['workspaces']['work'][0]} }})")
+    if not s:
+        return print('{"text": ""}')
+    left = max(0, int(s["end"] - time.time()))
+    print(json.dumps({"text": f"{s['task']} — {left // 60:02}:{left % 60:02}", "class": "running",
+                      "tooltip": f"{s['task']} — click: stop early — scroll up: +1 min"}, ensure_ascii=False))
+
+
+# ---- websites ----
+
+def match(url, patterns):
+    u = urlsplit(url)
+    host = (u.hostname or "").removeprefix("www.")
+    for pattern in patterns:
+        site, _, path = pattern.partition("/")
+        if (host == site or host.endswith("." + site)) and (not path or re.match(rf"/{re.escape(path)}(/|$)", u.path)):
+            return pattern
+
+
+def check(url):
+    """What the browser should do with the page you are looking at."""
+    s = load()
+    if not active(s) or not url.startswith("http"):
+        return "ok", s
+    sites = s["rules"]["sites"]
+    if match(url, sites["block"]):
+        return "block", s
+    w = hypr("activewindow") or {}
+    if "zen" not in w.get("class", "").lower() or w["workspace"]["id"] <= 0:
+        return "ok", s  # on screen, but you are working in another window
+    if match(url, sites["parking"]) and w["workspace"]["id"] != s["rules"]["workspaces"]["parking"]:
+        return "park", s
+    name = match(url, s["rules"]["minutes_per_hour"])
+    return ("back" if name and spend(s, name) else "ok"), s
+
+
+def place(title):
+    """Take the browser window showing this page to the parking workspace, and go with it."""
+    s = load()
+    if not active(s) or not title:
+        return False
+    parking = s["rules"]["workspaces"]["parking"]
+    # Two windows can have the same title: take the one that isn't parked yet
+    for w in sorted(hypr("clients") or [], key=lambda w: w["workspace"]["id"] == parking):
+        if "zen" in w["class"].lower() and w["title"].startswith(title):
+            if w["workspace"]["id"] != parking:
+                move(w["address"], parking, follow=True)
+            dispatch(f'focus({{ window = "address:{w["address"]}" }})')
+            return True
+    return False
+
+
+def browser():
+    size = struct.unpack("@I", sys.stdin.buffer.read(4))[0]
+    msg = json.loads(sys.stdin.buffer.read(size))
+    answer = {}
+    if msg.get("place"):
+        answer = {"placed": place(msg["place"])}
+    elif msg.get("say"):
+        say("Open it on the laptop screen", msg["say"])
+    else:
+        do, s = check(msg.get("url", ""))
+        answer = {"do": do}
+        if do != "ok":
+            sites = s["rules"]["sites"]
+            limited = [*sites["parking"], *s["rules"]["minutes_per_hour"]]
+            answer.update(task=s["task"], end=int(s["end"]), skip=[*sites["block"], *limited])
+    out = json.dumps(answer).encode()
+    sys.stdout.buffer.write(struct.pack("@I", len(out)) + out)
+
+
+def main():
+    args = sys.argv[1:]
+    if args and args[0].endswith(".json"):
+        return browser()
+    s = load()
+    if args == ["bar"]:
+        return bar()
+    if args == ["workspace"]:
+        if active(s):
+            workspace(s)
+    elif args[:1] == ["window"] and len(args) == 2:
+        if active(s):
+            window(s, args[1])
+    elif args == ["note"]:
+        if active(s):
+            note(s)
+        else:
+            say("No lockin session", "Notes open during a session. SUPER+period starts one.")
+    elif args == ["more"]:
+        if active(s):
+            s["end"] += 60
+            save(s)
+    elif args == ["stop", "--force"]:
+        finish()
+    elif args in ([], ["stop"]):
+        lock = open(STATE + ".lock", "w")
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)  # a second key press changes nothing
+        except BlockingIOError:
+            return
+        if active(s):
+            stop_early()
+        elif not args:
+            start()
+    else:
+        print(__doc__)
+
+
+main()
