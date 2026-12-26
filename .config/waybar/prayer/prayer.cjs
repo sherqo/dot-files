@@ -63,9 +63,9 @@ try {
 } catch (err) {}
 
 const quote = s => `'${s.replace(/'/g, "'\"'\"'")}'`;
-const notify = (urgency, sound, title, message) => {
-  exec(`notify-send -a Prayer -u ${urgency} ${quote(title)} ${quote(message)}`);
-  exec(`paplay /usr/share/sounds/freedesktop/stereo/${sound}.oga >/dev/null 2>&1`);
+// Critical: the popup shows even in do-not-disturb. swaync plays the sound
+const notify = (title, message) => {
+  exec(`notify-send -a Prayer -u critical ${quote(title)} ${quote(message)}`);
 };
 
 // Fire each alert once, keyed by prayer + its date/time
@@ -79,27 +79,19 @@ const alertOnce = (kind, prayer, date, send) => {
   send();
 };
 
-// Inside the last 15 minutes before the adhan: critical
+// Inside the last 15 minutes before the adhan
 if (nextAdhan && urgent) {
   const { prayer, time } = nextAdhan;
   alertOnce('warn', prayer, time, () =>
-    notify('critical', 'complete', `15 minutes until ${prayer}`, `${prayer} starts at ${fmtTime(time)}`)
+    notify(`15 minutes until ${prayer}`, `${prayer} starts at ${fmtTime(time)}`)
   );
 }
 
-// At the adhan (within the first 2 minutes, to survive a skipped poll): normal priority
+// At the adhan (within the first 2 minutes, to survive a skipped poll)
 const started = adhans.find(e => e.prayer !== 'Sunrise' && n - e.time.getTime() >= 0 && n - e.time.getTime() < 12e4);
 if (started) {
   alertOnce('now', started.prayer, started.time, () =>
-    notify('normal', 'message', `It's time for ${started.prayer}`, `${started.prayer} started at ${fmtTime(started.time)}`)
-  );
-}
-
-// At the iqama (same 2 minute window): medium priority
-const iqamaNow = iqamas.find(e => n - e.iqama.getTime() >= 0 && n - e.iqama.getTime() < 12e4);
-if (iqamaNow) {
-  alertOnce('iqama', iqamaNow.prayer, iqamaNow.iqama, () =>
-    notify('normal', 'message', `Iqama for ${iqamaNow.prayer}`, `${iqamaNow.prayer} iqama at ${fmtTime(iqamaNow.iqama)}`)
+    notify(`It's time for ${started.prayer}`, `${started.prayer} started at ${fmtTime(started.time)}`)
   );
 }
 
