@@ -64,3 +64,7 @@
 *.xdv
 *.synctex.gz
 *.log
+
+!/.config/lockin/
+!/.config/lockin/**
+!bin/lockin

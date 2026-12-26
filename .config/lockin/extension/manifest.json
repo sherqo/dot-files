@@ -1,0 +1,9 @@
+{
+  "manifest_version": 2,
+  "name": "Lockin",
+  "version": "3.0",
+  "description": "Keeps distracting sites off the big screen while ~/bin/lockin is on",
+  "browser_specific_settings": { "gecko": { "id": "lockin@sherqo" } },
+  "permissions": ["tabs", "nativeMessaging"],
+  "background": { "scripts": ["background.js"] }
+}

@@ -37,6 +37,8 @@ hl.bind("SUPER + comma",         hl.dsp.exec_cmd("swaync-client --close-latest")
 hl.bind("SUPER + SHIFT + comma", hl.dsp.exec_cmd("swaync-client --close-all"),               d("Dismiss all notifications"))
 hl.bind("SUPER + CTRL + comma",  hl.dsp.exec_cmd("swaync-client --toggle-dnd"),              d("Toggle DnD notifications"))
 hl.bind("SUPER + ALT + comma",   hl.dsp.exec_cmd("swaync-client --toggle-panel --skip-wait"), d("Toggle notification center"))
+hl.bind("SUPER + period",        hl.dsp.exec_cmd("~/bin/lockin"),                            d("Lockin: start, or stop early"))
+hl.bind("SUPER + SHIFT + period", hl.dsp.exec_cmd("~/bin/lockin note"),                      d("Lockin: notes"))
 
 -- ─── Screenshots ───────────────────────────────────────────────────────────
 hl.bind("Print",               hl.dsp.exec_cmd("~/bin/cmd-screenshot smart"),               d("Screenshot with editing"))

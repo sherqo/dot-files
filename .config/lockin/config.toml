@@ -1,0 +1,23 @@
+# Lockin settings. Changes apply from the next session.
+
+[workspaces]
+work = [1, 2, 3]
+parking = 10          # the laptop screen. Every other workspace is closed during focus
+
+[sites]               # "site.com" or "site.com/path"
+block = ["youtube.com/shorts", "instagram.com", "x.com", "twitter.com", "reddit.com", "tiktok.com", "facebook.com"]
+parking = ["youtube.com", "whatsapp.com"]   # only on the parking workspace
+
+[apps]                # window class, shown by: hyprctl clients
+block = ["steam"]     # closed
+parking = ["discord"] # only on the parking workspace
+
+[notes]
+# one file per task per day
+# folder = "~/somewhere"     # default: focus/ in your Documents folder (~/.config/user-dirs.dirs)
+open_at_start = true       # shows where you stopped last time
+open_at_end = true         # write where you stopped
+
+[minutes_per_hour]    # sites or apps. Counted only while you look at it, resets every hour
+"youtube.com" = 5
+"whatsapp.com" = 5
